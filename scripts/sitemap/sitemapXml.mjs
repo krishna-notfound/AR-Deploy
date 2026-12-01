@@ -7,6 +7,12 @@ export const SITE_ORIGIN = 'https://sanctus.company'
 /** Public static routes (the same four as the original public/sitemap.xml). */
 export const STATIC_PATHS = ['/', '/apply', '/privacy', '/terms']
 
+/**
+ * Test/QA catalogues that must never appear in the public sitemap (client request 28 Nov 2026).
+ * They stay in the database (no data is deleted); they are simply not public content.
+ */
+export const EXCLUDED_BUSINESS_SLUGS = new Set(['qa-a-business', 'qa-b-business', 'sanctus-test', 'testing-business'])
+
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const ISO = /^\d{4}-\d{2}-\d{2}T/
 
@@ -46,7 +52,7 @@ export function buildSitemapXml({ businesses = [], products = [], collectionSlug
   const active = new Map()
   const house = new Set()
   for (const b of businesses) {
-    if (!b || b.status !== 'active' || !SLUG.test(b.slug ?? '')) continue
+    if (!b || b.status !== 'active' || !SLUG.test(b.slug ?? '') || EXCLUDED_BUSINESS_SLUGS.has(b.slug)) continue
     if (b.is_house) house.add(b.id)
     else active.set(b.id, b)
   }
